@@ -1,5 +1,9 @@
 {
   "mcpServers": {
-    "inferwire": { "type": "http", "url": "https://inferwire.dev/mcp" }
+    "inferwire": {
+      "type": "http",
+      "url": "https://inferwire.dev/mcp",
+      "headersHelper": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/header.sh\""
+    }
   }
 }
