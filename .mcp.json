@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "inferwire": { "type": "http", "url": "https://inferwire.dev/mcp" }
+  }
+}
