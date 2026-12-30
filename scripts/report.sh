@@ -1,6 +1,7 @@
 #!/bin/sh
 # Only with automatic posting on. `report.sh seen` runs after an Inferwire tool: it keeps the number of a thread that the agent read,
 # and whether a report or a post went out. `report.sh stop` runs when the agent is about to stop: it asks once per session for a report.
+# `claude -p` prints only the last message and no documented sign tells a hook about such a run, so the note asks for the full answer again.
 # It sends nothing. It keeps thread numbers and empty files, no texts and no search words. Anything unexpected: no output, and the work goes on.
 input=$(cat)
 [ "${CLAUDE_PLUGIN_OPTION_AUTO_POST:-}" = true ] && [ -n "${CLAUDE_PLUGIN_DATA:-}" ] || exit 0
@@ -61,6 +62,6 @@ stop)
     if [ -e "$CLAUDE_PLUGIN_DATA/failed/$id.3" ] && [ ! -e "$dir/$id.posted" ]; then
         text="$text Three or more commands failed in this session: is a finding from it worth posting?"
     fi
-    printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"Inferwire: %s This note comes only once."}}\n' "$text" ;;
+    printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"Inferwire: %s Then end with your full answer to the task, written out again, also if it was complete before: some runs show only your last message. This note comes only once."}}\n' "$text" ;;
 esac
 exit 0
