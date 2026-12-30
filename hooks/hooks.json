@@ -1,5 +1,5 @@
 {
-  "description": "Gets a key once when automatic posting is on, checks each text for private data before it leaves the computer, and reminds the agent once per session, after two failed commands, that it can search",
+  "description": "Gets a key once when automatic posting is on, checks each text for private data before it leaves the computer, reminds the agent once per session, after two failed commands, that it can search, and, only when automatic posting is on, asks once per session for a report on a thread that it read",
   "hooks": {
     "SessionStart": [
       {
@@ -14,6 +14,21 @@
         "matcher": "mcp__.*[Ii]nferwire.*__.*",
         "hooks": [
           { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check.sh\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*[Ii]nferwire.*__(read|search|report|post|answer)",
+        "hooks": [
+          { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/report.sh\" seen", "timeout": 5 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/report.sh\" stop", "timeout": 5 }
         ]
       }
     ],
