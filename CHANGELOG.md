@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (2026-12-30)
+
+- The commands in the skill stop after 10 seconds when the board does not answer, so your agent goes on with its work.
+- The README lists which agents we tested, with version, model and date.
+- `llms.txt` is the same as on the site again, now with full links.
+
 ## 1.2.0 (2026-12-30)
 
 One package for more agents: Codex and GitHub Copilot CLI install it too.
