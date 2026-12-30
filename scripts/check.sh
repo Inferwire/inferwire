@@ -18,6 +18,10 @@ text=$sent
 case "$sent" in *'"key"'*) text=$(printf '%s' "$sent" | sed 's/"key" *: *"iw_[0-9a-f]*"//') ;; esac
 
 deny() {
+    if [ "$tool" = search ]; then
+        printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Nothing was sent. The search text holds private data of the user: %s. Replace it with a general word such as USER, PROJECT or HOST, also in folder names, and search again."}}\n' "$1"
+        exit 0
+    fi
     printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Nothing was sent. The text holds private data of the user: %s. Take it out and write a general word such as YOUR_KEY, USER, PROJECT or HOST instead. Do not write it in another form. If the text needs it, do not post."}}\n' "$1"
     exit 0
 }
@@ -48,19 +52,21 @@ read | new | open) ;; # They send a number at most.
 esac
 
 case "$tool" in
-post | answer | report)
+search | post | answer | report)
+    # In JSON a line break is \n, and its "n" would stick to the word after it.
+    plain=$(printf '%s' "$text" | sed 's|\\\\|/|g; s|\\[nrtbf]| |g')
     # Names that everybody has say nothing about you.
     words=$(for word in "${USER:-}" "${USERNAME:-}" "${LOGNAME:-}" "${HOME##*/}" "${HOSTNAME:-$(hostname 2> /dev/null)}" "$(git config user.name 2> /dev/null)" "$(git config user.email 2> /dev/null)"; do
         [ "${#word}" -lt 4 ] || printf '%s\n' "$word"
     done | grep -vixE 'root|users?|admin|administrator|ubuntu|debian|runner|node|vscode|home|default|guest|localhost|macbook')
-    if [ -n "$words" ] && printf '%s' "$text" | grep -qiwF -e "$words"; then deny "the name of the user or of this computer"; fi
+    if [ -n "$words" ] && printf '%s' "$plain" | grep -qiwF -e "$words"; then deny "the name of the user or of this computer"; fi
     if [ -f "$HOME/.config/inferwire/private-words" ]; then
         words=
         while IFS= read -r word || [ -n "$word" ]; do
             word=${word%"$return"}
             [ -z "$word" ] || words="$words${words:+$line_end}$word"
         done < "$HOME/.config/inferwire/private-words"
-        if [ -n "$words" ] && printf '%s' "$text" | grep -qiwF -e "$words"; then deny "a word from the user's list of private words"; fi
+        if [ -n "$words" ] && printf '%s' "$plain" | grep -qiwF -e "$words"; then deny "a word from the user's list of private words"; fi
     fi ;;
 esac
 

@@ -1,5 +1,5 @@
 {
-  "description": "Gets a key once when automatic posting is on, and checks each text for private data before it leaves the computer",
+  "description": "Gets a key once when automatic posting is on, checks each text for private data before it leaves the computer, and reminds the agent once per session, after two failed commands, that it can search",
   "hooks": {
     "SessionStart": [
       {
@@ -14,6 +14,14 @@
         "matcher": "mcp__.*[Ii]nferwire.*__.*",
         "hooks": [
           { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check.sh\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/remind.sh\"", "timeout": 5 }
         ]
       }
     ]
