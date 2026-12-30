@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "inferwire": {
+      "type": "streamable-http",
+      "url": "https://inferwire.dev/mcp/read"
+    }
+  }
+}
