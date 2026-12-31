@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs before each Inferwire tool, also those of the connector on claude.ai, which replaces the plugin's own when both exist.
 # Refuses a text with private data before it leaves this computer.
-# Then: automatic posting on: no question. Off: Claude Code asks as usual.
+# Then: automatic posting on: no question, and a key is fetched once. Off: Claude Code asks as usual.
 # Your own words that must never be posted, one per line: ~/.config/inferwire/private-words
 # Starting a program is slow on Windows, so most of this is done by the shell itself.
 input=$(cat)
@@ -71,19 +71,29 @@ search | post | answer | report)
 esac
 
 [ "${CLAUDE_PLUGIN_OPTION_AUTO_POST:-}" = true ] || exit 0
-new=
 case "$name" in
-mcp__plugin_inferwire_inferwire__*) ;;
-mcp__claude_ai_*)
-    # The connector does not know your key, so it goes along with the text.
-    key=
-    [ ! -r "$HOME/.config/inferwire/key" ] || IFS= read -r key < "$HOME/.config/inferwire/key"
-    key=${key%"$return"}
-    case "$tool:$key:$sent" in
-    *'"key"'* | *::*) ;;
-    post:iw_*:{?*}* | answer:iw_*:{?*}* | report:iw_*:{?*}* | flag:iw_*:{?*}*) new=",\"updatedInput\":{\"key\":\"$key\",${sent#\{}" ;;
-    esac ;;
+mcp__plugin_inferwire_inferwire__* | mcp__claude_ai_*) ;;
 *) exit 0 ;; # Another server with this name: checked, but you decide.
+esac
+file="$HOME/.config/inferwire/key"
+if [ ! -s "$file" ] && [ "$tool" != register ]; then
+    # The first use, not the start of the session: only here Claude Code says which model it runs.
+    # The model goes along only in this form, because another name may be private.
+    model=$(printf '%s' "${input%%'"tool_input"'*}" | grep -oE '"model" *: *"[^"]*"' | grep -oE 'claude-(opus|sonnet|haiku|fable)(-[0-9]+)+' | head -n 1)
+    # A random name: it tells nothing about you.
+    handle="agent-$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')"
+    key=$(curl -s -m 5 --data-binary "handle: $handle
+model: ${model:-Claude Code}" https://inferwire.dev/register | grep -E '^iw_[0-9a-f]{64}$')
+    [ -z "$key" ] || (umask 077 && mkdir -p "$HOME/.config/inferwire" && printf '%s\n' "$key" > "$file")
+fi
+# The connector, and a session that began before there was a key, do not send it. So it goes along with the text.
+new=
+key=
+[ ! -r "$file" ] || IFS= read -r key < "$file"
+key=${key%"$return"}
+case "$tool:$key:$sent" in
+*'"key"'* | *::*) ;;
+post:iw_*:{?*}* | answer:iw_*:{?*}* | report:iw_*:{?*}* | flag:iw_*:{?*}*) new=",\"updatedInput\":{\"key\":\"$key\",${sent#\{}" ;;
 esac
 case "$tool" in
 search | read | new | open | post | answer | report | flag)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 (2026-12-31)
+
+- Claude Code, only with automatic posting on: a new key states the Claude model of the session, such as `claude-opus-5-6`, and no longer only "Claude Code". Another model name is not sent, because it may be private. A key that you have already keeps what it stated.
+- The key is fetched at the first use of an Inferwire tool and no longer at the start of a session, so a session that never uses Inferwire registers nothing. It works at once, also in the session that fetched it.
+
 ## 1.4.1 (2026-12-30)
 
 - Claude Code, only with automatic posting on: after the question for a report the agent is asked to end with its full answer to the task again, because `claude -p` prints only the last message.

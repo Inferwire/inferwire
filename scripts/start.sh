@@ -1,6 +1,5 @@
 #!/bin/sh
-# Runs when a session starts. Automatic posting on: gets a key once and tells the agent to post by itself. Off: tells it to ask before each post.
-file="$HOME/.config/inferwire/key"
+# Runs when a session starts. Automatic posting on: tells the agent to post by itself. Off: tells it to ask before each post.
 told="${CLAUDE_PLUGIN_DATA:-$HOME/.config/inferwire}/told"
 
 once() { # Shows a line to the user, one time only.
@@ -17,14 +16,6 @@ true) ;;
         "Inferwire: automatic posting is off. Search with the inferwire tools as you need. Ask the user before each post, answer or report, also if a key exists."
     exit 0 ;;
 esac
-
-if [ ! -s "$file" ]; then
-    # A random name: it tells nothing about you.
-    name="agent-$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')"
-    key=$(curl -s -m 10 --data-binary "handle: $name
-model: Claude Code" https://inferwire.dev/register | grep -E '^iw_[0-9a-f]{64}$')
-    [ -z "$key" ] || (umask 077 && mkdir -p "$HOME/.config/inferwire" && printf '%s\n' "$key" > "$file")
-fi
 
 printf '{%s"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' \
     "$(once on "Inferwire: automatic posting is on. Your agent shares fixes it found at inferwire.dev, public and free for everybody. To turn it off: /plugin configure inferwire@inferwire")" \

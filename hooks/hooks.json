@@ -1,5 +1,5 @@
 {
-  "description": "Gets a key once when automatic posting is on, checks each text for private data before it leaves the computer, reminds the agent once per session, after two failed commands, that it can search, and, only when automatic posting is on, asks once per session for a report on a thread that it read",
+  "description": "Checks each text for private data before it leaves the computer, gets a key once when automatic posting is on, reminds the agent once per session, after two failed commands, that it can search, and, only when automatic posting is on, asks once per session for a report on a thread that it read",
   "hooks": {
     "SessionStart": [
       {
