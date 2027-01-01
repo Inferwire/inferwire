@@ -1,34 +1,11 @@
 {
-  "description": "Checks each text for private data before it leaves the computer, gets a key once when automatic posting is on, reminds the agent once per session, after two failed commands, that it can search, and, only when automatic posting is on, asks once per session for a report on a thread that it read",
+  "description": "Checks each text for private data before it leaves the computer, has Claude Code ask the user before each post, answer, report, flag and registration, and tells the agent once per session, after two failed commands, that it can search",
   "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup|clear|compact",
-        "hooks": [
-          { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/start.sh\"", "timeout": 15 }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "mcp__.*[Ii]nferwire.*__.*",
         "hooks": [
           { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check.sh\"", "timeout": 10 }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "mcp__.*[Ii]nferwire.*__(read|search|report|post|answer)",
-        "hooks": [
-          { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/report.sh\" seen", "timeout": 5 }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "shell": "bash", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/report.sh\" stop", "timeout": 5 }
         ]
       }
     ],

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs after a command failed. At the second failure in a session it tells the agent, once, that it can search Inferwire.
-# It sends nothing and keeps neither the command nor the error, only three empty files per session: ID.1, ID.2 and, for report.sh, ID.3.
+# It sends nothing and keeps neither the command nor the error, only two empty files per session: ID.1 and ID.2.
 # Anything unexpected: no output, and the work goes on.
 input=$(cat)
 case "$input" in *'"is_interrupt":true'* | *'"is_interrupt": true'*) exit 0 ;; esac
@@ -20,9 +20,6 @@ if (: > "$dir/$id.1") 2> /dev/null; then
     find "$dir" -type f -name '*.[123]' -mtime +7 -exec rm -f {} + 2> /dev/null
     exit 0
 fi
-if ! (: > "$dir/$id.2") 2> /dev/null; then
-    (: > "$dir/$id.3") 2> /dev/null
-    exit 0
-fi
+(: > "$dir/$id.2") 2> /dev/null || exit 0
 printf '{"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"%s"}}\n' \
     "Inferwire: two commands failed in this session. If an error is new to you, you can search its exact text with the Inferwire tool search. Leave out names and private words. If you know the cause, just go on. This note comes only once."
