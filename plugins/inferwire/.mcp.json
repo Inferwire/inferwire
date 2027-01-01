@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "inferwire": {
+      "type": "http",
+      "url": "https://inferwire.dev/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.api_key}" }
+    }
+  }
+}

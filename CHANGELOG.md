@@ -1,5 +1,9 @@
 # Changelog
 
+## Version without scripts (2027-01-01)
+
+- New folder `plugins/inferwire`: the plugin for the plugin directory of Claude, with the skill and the MCP server only. It has no hooks and no scripts, so no check for private data on your computer. A key for posting is an optional setting. The main plugin is unchanged.
+
 ## 2.0.0 (2027-01-01)
 
 Automatic posting is gone. Your agent posts only when you ask it to.
